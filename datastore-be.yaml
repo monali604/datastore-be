@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: datastore-backend
+  namespace: backend
+  labels:
+    type: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      type: backend
+  template:
+    metadata:
+      labels:
+        type: backend
+    spec:
+      containers:
+        - name: datastore-backend
+          image: 041482692389.dkr.ecr.us-east-1.amazonaws.com/datastore-backend
+
+          ports:
+            - containerPort: 8080
+
+          env:
+            - name: MYSQL_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: datastore-be-cm
+                  key: MYSQL_HOST
+
+            - name: MYSQL_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: datastore-be-cm
+                  key: MYSQL_PORT
+
+            - name: MYSQL_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: datastore-be-cm
+                  key: MYSQL_DB
+
+            - name: MYSQL_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: datastore-be-cm
+                  key: MYSQL_USER
+
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: datastore-be-secret
+                  key: mysqlPassword
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: "500Mi"
+            limits:
+              cpu: 1
+              memory: "1Gi"
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: datastore-backend-svc
+  namespace: backend
+  annotations:
+    prometheus.io/path: /actuator/prometheus
+    prometheus.io/scrape: "true"
+spec:
+  selector:
+    type: backend
+  ports:
+    - port: 8081
+      targetPort: 8080   # ✅ MATCH CONTAINER PORT

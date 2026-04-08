@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: datastore-be-cm
+  namespace: backend
+data:
+  MYSQL_HOST: datastore-db.capeu0kugts0.us-east-1.rds.amazonaws.com
+  MYSQL_PORT: "3306"
+  MYSQL_DB: datastore-db
+  MYSQL_USER: admin
